@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MessageSquare, Search, X } from 'lucide-react';
+import MessageSquare from 'lucide-react/dist/esm/icons/message-square.js';
+import Search from 'lucide-react/dist/esm/icons/search.js';
+import X from 'lucide-react/dist/esm/icons/x.js';
 import { Conversation } from '../types/chat';
 
 interface SearchModalProps {

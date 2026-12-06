@@ -1,9 +1,44 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
-import { Check, Copy } from 'lucide-react';
+import Check from 'lucide-react/dist/esm/icons/check.js';
+import Copy from 'lucide-react/dist/esm/icons/copy.js';
+
+type PluggablePlugin = NonNullable<
+  React.ComponentProps<typeof ReactMarkdown>['remarkPlugins']
+>[number];
+
+interface MathPlugins {
+  remarkMath: PluggablePlugin;
+  rehypeKatex: PluggablePlugin;
+}
+
+let cachedMathPlugins: MathPlugins | null = null;
+let mathPluginsPromise: Promise<MathPlugins> | null = null;
+
+function loadMathPlugins(): Promise<MathPlugins> {
+  if (cachedMathPlugins) {
+    return Promise.resolve(cachedMathPlugins);
+  }
+  if (!mathPluginsPromise) {
+    mathPluginsPromise = Promise.all([
+      import('remark-math'),
+      import('rehype-katex'),
+      import('katex/dist/katex.min.css'),
+    ]).then(([remarkMathMod, rehypeKatexMod]) => {
+      cachedMathPlugins = {
+        remarkMath: remarkMathMod.default as PluggablePlugin,
+        rehypeKatex: rehypeKatexMod.default as PluggablePlugin,
+      };
+      return cachedMathPlugins;
+    });
+  }
+  return mathPluginsPromise;
+}
+
+function containsMathSyntax(text: string): boolean {
+  return /\$\$[\s\S]+?\$\$|\$[^$\n]+\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)/.test(text);
+}
 
 interface CodeBlockProps {
   language?: string;
@@ -64,11 +99,40 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
   content,
   isStreaming = false,
 }: MarkdownRendererProps) {
+  const hasMath = useMemo(() => containsMathSyntax(content), [content]);
+  const [mathPlugins, setMathPlugins] = useState<MathPlugins | null>(
+    () => cachedMathPlugins
+  );
+
+  useEffect(() => {
+    if (!hasMath || mathPlugins) return;
+    let active = true;
+    void loadMathPlugins().then((plugins) => {
+      if (active) setMathPlugins(plugins);
+    });
+    return () => {
+      active = false;
+    };
+  }, [hasMath, mathPlugins]);
+
+  const remarkPlugins = useMemo(
+    () =>
+      hasMath && mathPlugins
+        ? [remarkGfm, mathPlugins.remarkMath]
+        : [remarkGfm],
+    [hasMath, mathPlugins]
+  );
+
+  const rehypePlugins = useMemo(
+    () => (hasMath && mathPlugins ? [mathPlugins.rehypeKatex] : []),
+    [hasMath, mathPlugins]
+  );
+
   return (
     <div className="markdown-body text-[#0D0D0D] dark:text-[#ECECEC]">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex]}
+        remarkPlugins={remarkPlugins}
+        rehypePlugins={rehypePlugins}
         components={{
           pre({ children }) {
             return <>{children}</>;
@@ -113,3 +177,5 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
     </div>
   );
 });
+
+export default MarkdownRenderer;

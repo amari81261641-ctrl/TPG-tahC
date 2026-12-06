@@ -1,14 +1,12 @@
 import { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  Calculator,
-  Code2,
-  Compass,
-  Feather,
-  FileSearch,
-  Search,
-  Sparkles,
-} from 'lucide-react';
+import ArrowRight from 'lucide-react/dist/esm/icons/arrow-right.js';
+import Calculator from 'lucide-react/dist/esm/icons/calculator.js';
+import Code2 from 'lucide-react/dist/esm/icons/code-xml.js';
+import Compass from 'lucide-react/dist/esm/icons/compass.js';
+import Feather from 'lucide-react/dist/esm/icons/feather.js';
+import FileSearch from 'lucide-react/dist/esm/icons/file-search.js';
+import Search from 'lucide-react/dist/esm/icons/search.js';
+import Sparkles from 'lucide-react/dist/esm/icons/sparkles.js';
 import { EXPLORE_GPTS } from '../data/gpts';
 import { GPTPersona } from '../types/chat';
 

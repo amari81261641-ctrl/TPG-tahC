@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
-import {
-  Check,
-  Download,
-  Monitor,
-  Moon,
-  Sliders,
-  Sparkles,
-  Sun,
-  Trash2,
-  Volume2,
-  X,
-} from 'lucide-react';
+import Check from 'lucide-react/dist/esm/icons/check.js';
+import Download from 'lucide-react/dist/esm/icons/download.js';
+import Monitor from 'lucide-react/dist/esm/icons/monitor.js';
+import Moon from 'lucide-react/dist/esm/icons/moon.js';
+import Sliders from 'lucide-react/dist/esm/icons/sliders-vertical.js';
+import Sparkles from 'lucide-react/dist/esm/icons/sparkles.js';
+import Sun from 'lucide-react/dist/esm/icons/sun.js';
+import Trash2 from 'lucide-react/dist/esm/icons/trash-2.js';
+import Volume2 from 'lucide-react/dist/esm/icons/volume-2.js';
+import X from 'lucide-react/dist/esm/icons/x.js';
 import { AppSettings, Conversation, ThemeMode, ThinkingDepth } from '../types/chat';
 
 interface SettingsModalProps {

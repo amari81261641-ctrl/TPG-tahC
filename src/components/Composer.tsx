@@ -1,13 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  ArrowUp,
-  FileText,
-  Mic,
-  MicOff,
-  Plus,
-  Square,
-  X,
-} from 'lucide-react';
+import ArrowUp from 'lucide-react/dist/esm/icons/arrow-up.js';
+import FileText from 'lucide-react/dist/esm/icons/file-text.js';
+import Mic from 'lucide-react/dist/esm/icons/mic.js';
+import MicOff from 'lucide-react/dist/esm/icons/mic-off.js';
+import Plus from 'lucide-react/dist/esm/icons/plus.js';
+import Square from 'lucide-react/dist/esm/icons/square.js';
+import X from 'lucide-react/dist/esm/icons/x.js';
 import { Attachment } from '../types/chat';
 import { formatFileSize, processUploadedFile } from '../utils/files';
 

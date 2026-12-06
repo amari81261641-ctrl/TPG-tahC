@@ -1,19 +1,18 @@
-import React, { useState } from 'react';
-import {
-  AlertCircle,
-  Check,
-  Copy,
-  FileText,
-  Pencil,
-  RotateCcw,
-  Volume2,
-  Square,
-  X,
-} from 'lucide-react';
+import React, { Suspense, lazy, useState } from 'react';
+import AlertCircle from 'lucide-react/dist/esm/icons/circle-alert.js';
+import Check from 'lucide-react/dist/esm/icons/check.js';
+import Copy from 'lucide-react/dist/esm/icons/copy.js';
+import FileText from 'lucide-react/dist/esm/icons/file-text.js';
+import Pencil from 'lucide-react/dist/esm/icons/pencil.js';
+import RotateCcw from 'lucide-react/dist/esm/icons/rotate-ccw.js';
+import Volume2 from 'lucide-react/dist/esm/icons/volume-2.js';
+import Square from 'lucide-react/dist/esm/icons/square.js';
+import X from 'lucide-react/dist/esm/icons/x.js';
 import { Message } from '../types/chat';
 import { ChatLogo } from './ChatLogo';
-import { MarkdownRenderer } from './MarkdownRenderer';
 import { formatFileSize } from '../utils/files';
+
+const MarkdownRenderer = lazy(() => import('./MarkdownRenderer'));
 
 interface MessageItemProps {
   message: Message;
@@ -190,7 +189,15 @@ export const MessageItem = React.memo(function MessageItem({
             </div>
           </div>
         ) : message.content ? (
-          <MarkdownRenderer content={message.content} isStreaming={isStreaming} />
+          <Suspense
+            fallback={
+              <div className="markdown-body text-[#0D0D0D] dark:text-[#ECECEC] whitespace-pre-wrap break-words">
+                {message.content}
+              </div>
+            }
+          >
+            <MarkdownRenderer content={message.content} isStreaming={isStreaming} />
+          </Suspense>
         ) : isStreaming ? (
           <div className="flex items-center gap-2 py-2 text-sm text-neutral-500 dark:text-neutral-400">
             <span className="inline-flex gap-1">

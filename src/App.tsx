@@ -1,18 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowDown,
-  Calculator,
-  Code2,
-  FileText,
-  Menu,
-  MessageSquareDashed,
-  Moon,
-  PanelLeftOpen,
-  PenLine,
-  SquarePen,
-  Sun,
-  Upload,
-} from 'lucide-react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import ArrowDown from 'lucide-react/dist/esm/icons/arrow-down.js';
+import Calculator from 'lucide-react/dist/esm/icons/calculator.js';
+import Code2 from 'lucide-react/dist/esm/icons/code-xml.js';
+import FileText from 'lucide-react/dist/esm/icons/file-text.js';
+import Menu from 'lucide-react/dist/esm/icons/menu.js';
+import MessageSquareDashed from 'lucide-react/dist/esm/icons/message-square-dashed.js';
+import Moon from 'lucide-react/dist/esm/icons/moon.js';
+import PanelLeftOpen from 'lucide-react/dist/esm/icons/panel-left-open.js';
+import PenLine from 'lucide-react/dist/esm/icons/pen-line.js';
+import SquarePen from 'lucide-react/dist/esm/icons/square-pen.js';
+import Sun from 'lucide-react/dist/esm/icons/sun.js';
+import Upload from 'lucide-react/dist/esm/icons/upload.js';
 import {
   AppSettings,
   Attachment,
@@ -30,11 +28,20 @@ import {
 import { generateConversationTitle, streamChatResponse } from './utils/chatApi';
 import { Sidebar } from './components/Sidebar';
 import { ChatLogo } from './components/ChatLogo';
-import { MessageItem } from './components/MessageItem';
 import { Composer } from './components/Composer';
-import { ExploreGPTsView } from './components/ExploreGPTsView';
-import { SearchModal } from './components/SearchModal';
-import { SettingsModal } from './components/SettingsModal';
+
+const MessageItem = lazy(() =>
+  import('./components/MessageItem').then((m) => ({ default: m.MessageItem }))
+);
+const ExploreGPTsView = lazy(() =>
+  import('./components/ExploreGPTsView').then((m) => ({ default: m.ExploreGPTsView }))
+);
+const SearchModal = lazy(() =>
+  import('./components/SearchModal').then((m) => ({ default: m.SearchModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
 
 const DEFAULT_STARTERS = [
   {
@@ -771,10 +778,18 @@ export default function App() {
 
         {/* Main Viewport: Explore GPTs or Active Chat */}
         {activeView === 'explore' ? (
-          <ExploreGPTsView
-            onStartGPTChat={handleStartGPTChat}
-            onBackToChat={() => setActiveView('chat')}
-          />
+          <Suspense
+            fallback={
+              <div className="flex-1 flex items-center justify-center text-sm text-neutral-500 dark:text-neutral-400">
+                Loading Explore GPTs...
+              </div>
+            }
+          >
+            <ExploreGPTsView
+              onStartGPTChat={handleStartGPTChat}
+              onBackToChat={() => setActiveView('chat')}
+            />
+          </Suspense>
         ) : (
           <>
             <div
@@ -853,22 +868,24 @@ export default function App() {
                     </div>
                   )}
 
-                  {currentConversation.messages.map((msg, idx) => {
-                    const isLastMessage =
-                      idx === currentConversation.messages.length - 1;
-                    return (
-                      <MessageItem
-                        key={msg.id}
-                        message={msg}
-                        isStreaming={isStreamingCurrent && isLastMessage && msg.role === 'assistant'}
-                        isSpeaking={speakingMessageId === msg.id}
-                        onCopy={handleCopyText}
-                        onRegenerate={handleRegenerate}
-                        onEditUserMessage={handleEditUserMessage}
-                        onToggleSpeak={handleToggleSpeak}
-                      />
-                    );
-                  })}
+                  <Suspense fallback={null}>
+                    {currentConversation.messages.map((msg, idx) => {
+                      const isLastMessage =
+                        idx === currentConversation.messages.length - 1;
+                      return (
+                        <MessageItem
+                          key={msg.id}
+                          message={msg}
+                          isStreaming={isStreamingCurrent && isLastMessage && msg.role === 'assistant'}
+                          isSpeaking={speakingMessageId === msg.id}
+                          onCopy={handleCopyText}
+                          onRegenerate={handleRegenerate}
+                          onEditUserMessage={handleEditUserMessage}
+                          onToggleSpeak={handleToggleSpeak}
+                        />
+                      );
+                    })}
+                  </Suspense>
                   <div className="h-4" />
                 </div>
               )}
@@ -912,22 +929,30 @@ export default function App() {
         )}
       </main>
 
-      {/* Modals */}
-      <SearchModal
-        isOpen={isSearchOpen}
-        conversations={conversations}
-        onClose={() => setIsSearchOpen(false)}
-        onSelectConversation={handleSelectConversation}
-      />
+      {/* Modals (loaded lazily on first open) */}
+      {isSearchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal
+            isOpen={isSearchOpen}
+            conversations={conversations}
+            onClose={() => setIsSearchOpen(false)}
+            onSelectConversation={handleSelectConversation}
+          />
+        </Suspense>
+      )}
 
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        settings={settings}
-        conversations={conversations}
-        onClose={() => setIsSettingsOpen(false)}
-        onUpdateSettings={setSettings}
-        onClearAllConversations={handleClearAllConversations}
-      />
+      {isSettingsOpen && (
+        <Suspense fallback={null}>
+          <SettingsModal
+            isOpen={isSettingsOpen}
+            settings={settings}
+            conversations={conversations}
+            onClose={() => setIsSettingsOpen(false)}
+            onUpdateSettings={setSettings}
+            onClearAllConversations={handleClearAllConversations}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

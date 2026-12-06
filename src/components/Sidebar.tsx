@@ -1,16 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import {
-  LayoutGrid,
-  MessageSquare,
-  PanelLeftClose,
-  Pencil,
-  Search,
-  Settings,
-  SquarePen,
-  Trash2,
-  Check,
-  X,
-} from 'lucide-react';
+import LayoutGrid from 'lucide-react/dist/esm/icons/layout-grid.js';
+import MessageSquare from 'lucide-react/dist/esm/icons/message-square.js';
+import PanelLeftClose from 'lucide-react/dist/esm/icons/panel-left-close.js';
+import Pencil from 'lucide-react/dist/esm/icons/pencil.js';
+import Search from 'lucide-react/dist/esm/icons/search.js';
+import Settings from 'lucide-react/dist/esm/icons/settings.js';
+import SquarePen from 'lucide-react/dist/esm/icons/square-pen.js';
+import Trash2 from 'lucide-react/dist/esm/icons/trash-2.js';
+import Check from 'lucide-react/dist/esm/icons/check.js';
+import X from 'lucide-react/dist/esm/icons/x.js';
 import { Conversation } from '../types/chat';
 import { ChatLogo } from './ChatLogo';
 
