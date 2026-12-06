@@ -1,0 +1,6 @@
+{
+  "name": "ChatGPT",
+  "description": "An intelligent, conversational AI assistant with streaming responses, multimodal image and document understanding, voice input, text-to-speech, and custom GPTs.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
